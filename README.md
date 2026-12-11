@@ -1,6 +1,6 @@
 # SignalPad: play with your face
 
-![SignalPad: your face is the controller](docs/images/cover.png)
+![SignalPad: your face is the controller](docs/images/cover-v2.png)
 
 SignalPad is a hands-free game controller for the desktop. An ordinary webcam and the
 [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/) turn small face movements into
