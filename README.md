@@ -20,9 +20,9 @@ Built for the **DEV × Presage SmartSpectra SDK Challenge: Round Two** (`#presag
 
 ## Demo video
 
-[![Watch the SignalPad demo on YouTube](docs/images/video-thumbnail.jpg)](https://youtu.be/6ChGnV787fI)
+[![Watch the SignalPad demo on YouTube](docs/images/video-thumbnail.jpg)](https://youtu.be/CYwMTInhOqk)
 
-▶️ **[Watch on YouTube](https://youtu.be/6ChGnV787fI)** (5 min, English). The shield and pause
+▶️ **[Watch on YouTube](https://youtu.be/CYwMTInhOqk)** (5 min, English). The shield and pause
 demonstrations use simulated input in the original app; the other gameplay is recorded with a
 live camera. More in [docs/DOCUMENTARY.md](docs/DOCUMENTARY.md).
 
