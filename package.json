@@ -1,0 +1,26 @@
+{
+  "name": "signalpad",
+  "version": "0.1.0",
+  "description": "Hands-free game controller: play with your face. Built on the Presage SmartSpectra SDK.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && electron .",
+    "test": "node --test test/*.test.js",
+    "synthetic-session": "node scripts/make-synthetic-session.js",
+    "probe": "node scripts/probe.js"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0",
+    "koffi": "^2.10.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "esbuild": "^0.24.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

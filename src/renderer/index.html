@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; worker-src 'self' blob:;">
+  <title>SignalPad</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <img class="splash-art" data-optional src="../../assets/screens/splash.png" alt="">
+    <span class="splash-mark" data-icon="lantern" data-size="96" aria-hidden="true"></span>
+    <div class="splash-name">SignalPad</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" data-optional src="../../assets/brand/app-icon.png" alt="">
+      <span class="brand-mark" data-icon="lantern" data-size="30" aria-hidden="true"></span>
+      <span class="brand-name">SignalPad</span>
+      <span class="brand-tag" data-i18n="tagline">play with your face</span>
+    </div>
+    <div class="top-right">
+    <div class="pills" role="status" aria-live="polite">
+      <span class="pill" id="pill-source">Camera off</span>
+      <span class="pill" id="pill-face">No face</span>
+      <span class="pill" id="pill-output">Keys: this window only</span>
+      <span class="pill pill-pause hidden" id="pill-pause" data-i18n="pill.paused">Paused</span>
+    </div>
+    <select id="lang" class="lang" aria-label="Language / Idioma"></select>
+    </div>
+  </header>
+
+  <!-- 1. Consent -->
+  <main id="screen-consent" class="screen consent">
+    <section class="consent-card">
+      <span class="consent-art" data-icon="privacy" data-size="88" aria-hidden="true"></span>
+      <h1 data-i18n="consent.title">Your face is the controller.</h1>
+      <p class="lead" data-i18n="consent.lead">SignalPad turns small face movements into key presses, so you can play games and use
+        apps without your hands. It runs on your computer with the Presage SmartSpectra SDK.</p>
+
+      <h2 data-i18n="consent.before">Before the camera turns on</h2>
+      <ul class="facts">
+        <li data-i18n-html="consent.f1"></li>
+        <li data-i18n-html="consent.f2"></li>
+        <li data-i18n-html="consent.f3"></li>
+        <li data-i18n-html="consent.f4"></li>
+        <li data-i18n-html="consent.f5"></li>
+        <li data-i18n-html="consent.f6"></li>
+      </ul>
+
+      <label class="check">
+        <input type="checkbox" id="opt-telemetry">
+        <span data-i18n="consent.telemetry">Share SDK diagnostics with Presage (session summaries: device, OS, timing, quality counts; never video or vitals). Not anonymous: Presage can link it to the API key account. Off by default.</span>
+      </label>
+
+      <div class="consent-actions">
+        <button class="btn btn-primary" id="btn-start-camera" data-i18n="consent.start">I agree — start the camera</button>
+        <button class="btn btn-ghost" id="btn-start-replay" data-i18n="consent.replay">Try a recorded session (no camera)</button>
+      </div>
+      <p class="muted" id="consent-note"></p>
+    </section>
+  </main>
+
+  <!-- 2. Workspace -->
+  <main id="screen-work" class="screen work hidden">
+    <aside class="left">
+      <div class="preview">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="preview-canvas" aria-label="Camera preview"></canvas>
+        <button class="blur-toggle" id="btn-blur" aria-pressed="true" data-i18n="work.blurOn">Background blurred</button>
+        <div class="preview-empty" id="preview-empty">
+          <span class="empty-icon" data-icon="cameraOff" data-size="64" aria-hidden="true"></span>
+          <span data-i18n="work.noCamera">Recorded session — no camera</span>
+        </div>
+        <div class="hint hidden" id="hint" role="status" aria-live="polite"></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-calibrate" data-i18n="work.calibrate">Calibrate</button>
+        <button class="btn" id="btn-pause" data-i18n="work.pause">Pause</button>
+        <button class="btn btn-ghost" id="btn-stop" data-i18n="work.stop">Stop camera</button>
+      </div>
+      <div class="meters" id="meters" aria-label="Gesture meters"></div>
+      <div class="ticker" id="ticker" aria-live="polite"></div>
+    </aside>
+
+    <section class="right">
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="play" data-i18n="tab.play">Play</button>
+        <button role="tab" class="tab" data-tab="mapping" data-i18n="tab.controls">Controls</button>
+        <button role="tab" class="tab" data-tab="privacy" data-i18n="tab.privacy">Privacy</button>
+      </nav>
+
+      <div class="tab-panel" id="tab-play">
+        <div class="game-picker" role="group" aria-label="Game">
+          <button class="game-card" data-game="lantern" aria-pressed="true">
+            <img data-optional src="../../assets/cards/run.png" alt=""><span class="card-icon" data-icon="lantern" data-size="30" aria-hidden="true"></span>
+            <span><b data-i18n="run.title">Lantern Run</b><small data-i18n="run.desc"></small></span>
+          </button>
+          <button class="game-card" data-game="hop" aria-pressed="false">
+            <img data-optional src="../../assets/cards/hop.png" alt=""><span class="card-icon" data-icon="lantern" data-size="30" aria-hidden="true"></span>
+            <span><b data-i18n="hop.title">Night Hop</b><small data-i18n="hop.desc"></small></span>
+          </button>
+        </div>
+        <div class="game-wrap">
+          <canvas id="game" width="720" height="520" aria-label="Lantern Run game"></canvas>
+        </div>
+        <div class="game-help" id="game-help"></div>
+      </div>
+
+      <div class="tab-panel hidden" id="tab-mapping">
+        <p class="muted" data-i18n-html="map.intro"></p>
+        <div class="output-box">
+          <label class="switch">
+            <input type="checkbox" id="opt-output">
+            <span data-i18n="map.output">Send keys to other apps</span>
+          </label>
+          <span class="muted" id="output-note"></span>
+        </div>
+        <table class="mapping">
+          <thead><tr><th data-i18n="map.on">On</th><th data-i18n="map.movement">Movement</th><th data-i18n="map.does">Does</th><th data-i18n="map.mode">Mode</th><th data-i18n="map.sensitivity">Sensitivity</th></tr></thead>
+          <tbody id="mapping-body"></tbody>
+        </table>
+        <div class="row">
+          <button class="btn btn-ghost" id="btn-reset-profile" data-i18n="map.reset">Reset to defaults</button>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="tab-privacy">
+        <h3 data-i18n="priv.stored">What is stored</h3>
+        <ul class="facts">
+          <li data-i18n-html="priv.s1"></li>
+          <li data-i18n="priv.s2"></li>
+          <li><span data-i18n="priv.s3"></span> <b id="telemetry-state">off</b></li>
+        </ul>
+        <div class="row">
+          <button class="btn" id="btn-forget" data-i18n="priv.forget">Delete my settings and calibration</button>
+        </div>
+        <h3 data-i18n="priv.recTitle">Feature recording (optional)</h3>
+        <p class="muted" data-i18n="priv.recText"></p>
+        <div class="row">
+          <label class="switch"><input type="checkbox" id="opt-record"><span data-i18n="priv.record">Record this session</span></label>
+          <button class="btn" id="btn-export" disabled data-i18n="priv.save">Save recording…</button>
+          <button class="btn btn-ghost" id="btn-open-recording" data-i18n="priv.open">Replay a file…</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Calibration overlay -->
+  <div class="overlay hidden" id="calib" role="dialog" aria-modal="true" aria-labelledby="calib-prompt">
+    <div class="calib-card">
+      <div class="calib-steps" id="calib-steps"></div>
+      <div id="calib-art" class="calib-art" aria-hidden="true"></div>
+      <h2 id="calib-prompt">Relax your face</h2>
+      <div class="calib-ring"><span id="calib-count">3</span></div>
+      <p class="muted" id="calib-note"></p>
+      <button class="btn btn-ghost" id="btn-calib-cancel" data-i18n="calib.cancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="../../dist/renderer.js"></script>
+</body>
+</html>

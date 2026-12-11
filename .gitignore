@@ -1,0 +1,35 @@
+# dependencies and build output
+node_modules/
+dist/
+out/
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+chave.txt
+*.key
+*.pem
+
+# local SDK probe output and personal recordings
+probe-report.json
+signalpad-session-*.json
+
+# local media and production files (not part of the app)
+videos/
+signalpad-documentary/
+*.mp3
+*.wav
+*.mp4
+SignalPad_Prompts_*.html
+assets/ART-BRIEF-V2.md
+assets/_old_v1/
+
+# local trash / editor / OS
+_to_delete/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
